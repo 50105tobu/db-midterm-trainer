@@ -1,0 +1,2130 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>データベース中間試験 筆記トレーナー</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7f8;
+      --ink: #18212b;
+      --muted: #5d6874;
+      --line: #d7dee5;
+      --panel: #ffffff;
+      --accent: #0f766e;
+      --accent-dark: #0b5d56;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --ok: #15803d;
+      --code: #101827;
+      --code-bg: #eef2f5;
+      --focus: #2563eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      user-select: text;
+    }
+
+    button, input, textarea, select { font: inherit; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+    }
+
+    aside {
+      border-right: 1px solid var(--line);
+      background: #fff;
+      padding: 18px 16px;
+      overflow: auto;
+    }
+
+    main {
+      min-width: 0;
+      padding: 18px 24px 28px;
+      overflow: auto;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      letter-spacing: 0;
+      line-height: 1.25;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    p { line-height: 1.7; }
+
+    .subtitle {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 8px;
+      background: #f8fafb;
+      min-width: 0;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 19px;
+      line-height: 1.1;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .chapter-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chapter-btn {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      text-align: left;
+      padding: 10px;
+      cursor: pointer;
+      display: grid;
+      gap: 6px;
+    }
+
+    .chapter-btn:hover { border-color: #9fb1bf; }
+    .chapter-btn.active {
+      border-color: var(--accent);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .chapter-title {
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .chapter-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    progress {
+      width: 100%;
+      height: 8px;
+      accent-color: var(--accent);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn, .primary-btn, .secondary-btn {
+      min-height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 11px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .primary-btn:hover { background: var(--accent-dark); }
+    .secondary-btn:hover, .tool-btn:hover { border-color: #9fb1bf; }
+
+    .tool-btn.icon {
+      width: 38px;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+      font-size: 17px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      padding: 8px 12px;
+      min-height: 36px;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .segmented button.active {
+      background: #dff4f1;
+      color: #073b36;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 16px;
+    }
+
+    .learn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .note {
+      border-left: 4px solid var(--accent);
+      background: #f2fbf9;
+      padding: 10px 12px;
+      line-height: 1.65;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .schema {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fbfcfd;
+      margin-top: 10px;
+    }
+
+    .schema table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .schema th, .schema td {
+      border-bottom: 1px solid var(--line);
+      padding: 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .schema tr:last-child th, .schema tr:last-child td { border-bottom: 0; }
+
+    .question-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 9px;
+      color: var(--muted);
+      background: #fff;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .prompt {
+      font-size: 17px;
+      line-height: 1.75;
+      margin: 0 0 10px;
+    }
+
+    .context {
+      white-space: pre-wrap;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+      padding: 12px;
+      line-height: 1.65;
+      margin: 10px 0;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 132px;
+      resize: vertical;
+      border: 1px solid #aab6c3;
+      border-radius: 8px;
+      padding: 12px;
+      line-height: 1.55;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    textarea:focus, button:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.24);
+      outline-offset: 2px;
+      border-color: var(--focus);
+    }
+
+    code, pre {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      color: var(--code);
+      background: var(--code-bg);
+      border-radius: 6px;
+    }
+
+    code { padding: 1px 4px; }
+
+    pre {
+      padding: 10px;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      padding: 12px;
+      line-height: 1.65;
+      background: #fbfcfd;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { border-color: #86efac; background: #f0fdf4; }
+    .feedback.no { border-color: #f5c27a; background: #fff7ed; }
+
+    .study-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+    }
+
+    .review-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 0 8px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .review-toggle input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--warn);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-pill.ok { border-color: #86efac; color: var(--ok); background: #f0fdf4; }
+    .status-pill.no { border-color: #f5c27a; color: var(--warn); background: #fff7ed; }
+    .status-pill.review { border-color: #fbbf24; color: var(--warn); background: #fffbeb; }
+
+    .post-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .next-wide {
+      min-width: 160px;
+      flex: 1;
+    }
+
+    .answer {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .answer.show { display: block; }
+
+    .answer p {
+      white-space: pre-wrap;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .small-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      line-height: 1.65;
+    }
+
+    .source {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .memo-box {
+      margin-top: 12px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .memo-box label {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .memo-box textarea {
+      min-height: 80px;
+      font-size: 14px;
+      background: #fffdf5;
+    }
+
+    .memo-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+      max-height: 280px;
+      overflow: auto;
+    }
+
+    .memo-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf5;
+      padding: 9px;
+    }
+
+    .memo-item button {
+      border: 0;
+      background: transparent;
+      color: var(--accent-dark);
+      padding: 0;
+      text-align: left;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.45;
+    }
+
+    .memo-item p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .data-tools {
+      margin-top: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .data-tools summary {
+      cursor: pointer;
+      user-select: none;
+      width: max-content;
+    }
+
+    .data-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .quiet-btn {
+      min-height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      padding: 5px 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .quiet-btn:hover {
+      color: var(--ink);
+      border-color: #9fb1bf;
+    }
+
+    .data-note {
+      margin: 7px 0 0;
+      line-height: 1.5;
+      min-height: 18px;
+    }
+
+    .status-line {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 8px 0 0;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      aside { border-right: 0; border-bottom: 1px solid var(--line); }
+      .chapter-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .layout { grid-template-columns: 1fr; }
+      .learn-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      body {
+        background: #fff;
+      }
+
+      .app {
+        display: block;
+      }
+
+      main { padding: 14px; }
+
+      aside {
+        padding: 12px 12px 10px;
+        background: #fff;
+      }
+
+      aside > h1 {
+        font-size: 18px;
+      }
+
+      .subtitle {
+        margin-bottom: 10px;
+        font-size: 12px;
+      }
+
+      .summary {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        margin: 10px 0;
+      }
+
+      .metric {
+        padding: 7px 5px;
+        text-align: center;
+      }
+
+      .metric strong {
+        font-size: 17px;
+      }
+
+      .metric span {
+        font-size: 11px;
+      }
+
+      .chapter-list {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        padding: 9px 1px 4px;
+      }
+
+      .chapter-btn {
+        flex: 0 0 min(74vw, 260px);
+        scroll-snap-align: start;
+        padding: 9px;
+      }
+
+      .chapter-title {
+        font-size: 13px;
+      }
+
+      .chapter-meta {
+        font-size: 11px;
+      }
+
+      .data-tools {
+        margin-top: 8px;
+        padding-top: 8px;
+      }
+
+      .topbar {
+        align-items: stretch;
+        gap: 10px;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: rgba(255, 255, 255, 0.96);
+        border-bottom: 1px solid var(--line);
+        padding: 10px 0;
+        margin: -14px 0 12px;
+        backdrop-filter: blur(8px);
+      }
+
+      .topbar h2 {
+        font-size: 18px;
+      }
+
+      .toolbar { width: 100%; }
+      .segmented { width: 100%; }
+      .segmented button { flex: 1; }
+
+      .layout {
+        gap: 12px;
+      }
+
+      .panel {
+        border-left: 0;
+        border-right: 0;
+        border-radius: 0;
+        margin-left: -14px;
+        margin-right: -14px;
+        padding: 14px;
+      }
+
+      .question-head {
+        display: grid;
+        gap: 8px;
+      }
+
+      .badge {
+        white-space: normal;
+        line-height: 1.35;
+      }
+
+      .prompt {
+        font-size: 16px;
+        line-height: 1.65;
+      }
+
+      .context {
+        font-size: 13px;
+        line-height: 1.55;
+        overflow-x: auto;
+      }
+
+      textarea {
+        min-height: 150px;
+        font-size: 16px;
+      }
+
+      .tool-btn, .primary-btn, .secondary-btn {
+        min-height: 44px;
+        padding: 9px 11px;
+      }
+
+      #practicePanel > .toolbar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .study-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .review-toggle,
+      .status-pill {
+        min-height: 40px;
+      }
+
+      .review-toggle {
+        grid-column: 1;
+      }
+
+      .status-pill {
+        justify-content: center;
+      }
+
+      .post-actions {
+        display: grid;
+        grid-template-columns: 0.75fr 1.25fr;
+      }
+
+      .memo-box textarea {
+        min-height: 96px;
+      }
+
+      .side-stack {
+        gap: 12px;
+      }
+
+      pre {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <h1>DB中間 筆記トレーナー</h1>
+      <p class="subtitle">データベース理論と本科目SQL範囲。参照不可試験向け。</p>
+      <div class="summary">
+        <div class="metric"><strong id="metricCorrect">0</strong><span>正解</span></div>
+        <div class="metric"><strong id="metricTried">0</strong><span>解答</span></div>
+        <div class="metric"><strong id="metricReview">0</strong><span>復習</span></div>
+        <div class="metric"><strong id="metricRate">0%</strong><span>正答率</span></div>
+      </div>
+      <progress id="totalProgress" value="0" max="100"></progress>
+      <div class="chapter-list" id="chapterList"></div>
+      <details class="data-tools">
+        <summary>データ管理</summary>
+        <div class="data-actions">
+          <button class="quiet-btn" id="exportDataBtn" type="button">JSON書き出し</button>
+          <button class="quiet-btn" id="importDataBtn" type="button">JSON読み込み</button>
+          <input id="importDataInput" type="file" accept="application/json,.json" hidden>
+        </div>
+        <p class="data-note" id="dataStatus">進捗・復習フラグ・メモを扱います。</p>
+      </details>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h2 id="chapterName"></h2>
+          <div class="status-line" id="chapterStatus"></div>
+        </div>
+        <div class="toolbar">
+          <div class="segmented" aria-label="mode">
+            <button id="learnMode" class="active" type="button">学習</button>
+            <button id="practiceMode" type="button">演習</button>
+            <button id="weakMode" type="button">弱点</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="layout">
+        <section class="panel" id="learnPanel"></section>
+
+        <section class="panel hidden" id="practicePanel">
+          <div class="question-head">
+            <div>
+              <span class="badge" id="questionType"></span>
+              <span class="badge" id="questionCount"></span>
+            </div>
+            <span class="badge" id="questionSource"></span>
+          </div>
+          <p class="prompt" id="prompt"></p>
+          <div class="context hidden" id="contextBox"></div>
+          <textarea id="answerBox" spellcheck="false" autocomplete="off"></textarea>
+          <div class="toolbar" style="margin-top:10px">
+            <button class="primary-btn" id="checkBtn" type="button">判定</button>
+            <button class="secondary-btn" id="hintBtn" type="button">ヒント</button>
+            <button class="secondary-btn" id="showBtn" type="button">正解</button>
+            <button class="secondary-btn" id="clearBtn" type="button">消去</button>
+          </div>
+          <div class="study-controls" aria-label="study status">
+            <button class="secondary-btn" id="manualCorrectBtn" type="button">正解にする</button>
+            <button class="secondary-btn" id="manualWrongBtn" type="button">不正解にする</button>
+            <label class="review-toggle"><input id="reviewToggle" type="checkbox">復習フラグ</label>
+            <span class="status-pill" id="statusLabel">未解答</span>
+          </div>
+          <div class="feedback" id="feedback"></div>
+          <div class="post-actions">
+            <button class="secondary-btn" id="prevBtn" type="button">前へ</button>
+            <button class="primary-btn next-wide" id="nextBtn" type="button">次へ</button>
+          </div>
+          <div class="memo-box">
+            <label for="memoBox">この問いのメモ</label>
+            <textarea id="memoBox" placeholder="間違えた理由、暗記したい形、注意点など"></textarea>
+          </div>
+          <div class="answer" id="answerArea"></div>
+        </section>
+
+        <aside class="side-stack">
+          <section class="panel">
+            <h3>この章の急所</h3>
+            <ul class="small-list" id="focusList"></ul>
+          </section>
+          <section class="panel">
+            <h3>筆記で落としやすい点</h3>
+            <ul class="small-list" id="pitfallList"></ul>
+          </section>
+          <section class="panel">
+            <h3>出典</h3>
+            <p class="source" id="sourceText"></p>
+          </section>
+          <section class="panel">
+            <h3>メモ一覧</h3>
+            <div class="memo-list" id="memoList"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const chapters = [
+      {
+        id: "overview",
+        title: "1. psqlとDB準備",
+        source: "中間試験対策指示書、sql2026.html、win-setting183.html、win-user183.html",
+        focus: [
+          "試験は参照不可・筆記なので、psqlの基本操作と管理者/一般ユーザの使い分けを暗記する。",
+          "管理者は postgres、普段の作業は自分で作成した一般ユーザ。",
+          "SQL文の終端はセミコロン、psql自体の終了は \\q。"
+        ],
+        pitfalls: [
+          "データベース名 test を付け忘れる。",
+          "CREATE USER と CREATE DATABASE の実行者を混同する。",
+          "\\d や \\h はSQLではなく psql のメタコマンド。"
+        ],
+        notes: [
+          "psql をコマンドプロンプトから使うために PATH に PostgreSQL の bin フォルダを追加する。教材では C:\\Program Files\\PostgreSQL\\18\\bin。",
+          "psql -U postgres で管理者として接続する。接続できると管理者プロンプトは #、一般ユーザでは => が表示される。",
+          "一般ユーザは CREATE USER ユーザ名 PASSWORD 'パスワード'; で作る。データベース test は CREATE DATABASE test WITH OWNER 一般ユーザ名; で作る。",
+          "作業ログは psql -U ユーザ名 -L ログファイル名 test のように -L を付けて記録する。"
+        ],
+        questions: [
+          {
+            type: "cmd",
+            prompt: "管理者 postgres として psql を起動するコマンドを書け。",
+            answer: "psql -U postgres",
+            accepted: ["psql -U postgres"],
+            hint: "-U はユーザ指定。",
+            explanation: "まだ一般ユーザがない段階では、管理者 postgres で接続する。"
+          },
+          {
+            type: "sql",
+            prompt: "Windowsユーザ名と同じ一般ユーザ reyn をパスワード pass123 で作成するSQLを書け。",
+            answer: "CREATE USER reyn PASSWORD 'pass123';",
+            accepted: ["CREATE USER reyn PASSWORD 'pass123';"],
+            require: ["CREATE", "USER", "REYN", "PASSWORD", "'PASS123'"],
+            hint: "ユーザ作成は CREATE USER ... PASSWORD ...。",
+            explanation: "ユーザ作成は管理者 postgres の仕事。SQL文なので末尾に ; が必要。"
+          },
+          {
+            type: "sql",
+            prompt: "一般ユーザ reyn を所有者として test データベースを作成するSQLを書け。",
+            answer: "CREATE DATABASE test WITH OWNER reyn;",
+            accepted: ["CREATE DATABASE test WITH OWNER reyn;"],
+            require: ["CREATE", "DATABASE", "TEST", "WITH", "OWNER", "REYN"],
+            hint: "CREATE DATABASE データベース名 WITH OWNER ユーザ名。",
+            explanation: "演習では test データベースクラスタを一般ユーザ所有で作成して利用する。"
+          },
+          {
+            type: "cmd",
+            prompt: "一般ユーザ reyn で test に接続し、sample.log に作業ログを残す psql コマンドを書け。",
+            answer: "psql -U reyn -L sample.log test",
+            accepted: ["psql -U reyn -L sample.log test"],
+            require: ["PSQL", "-U", "REYN", "-L", "SAMPLE.LOG", "TEST"],
+            hint: "-L の直後にログファイル名、最後にデータベース名。",
+            explanation: "授業資料では必ず -L オプションを指定してログを記録する。"
+          },
+          {
+            type: "sql",
+            prompt: "psql上で現在のユーザ名を確認するSQLを書け。",
+            answer: "SELECT USER;",
+            accepted: ["SELECT USER;", "SELECT CURRENT_USER;"],
+            requireAny: [["SELECT", "USER"], ["SELECT", "CURRENT_USER"]],
+            hint: "教材では SELECT USER を使っている。",
+            explanation: "SELECT USER; は current_user を表示し、postgres か一般ユーザかを確認できる。"
+          },
+          {
+            type: "cmd",
+            prompt: "psqlを終了するメタコマンドを書け。",
+            answer: "\\q",
+            accepted: ["\\q"],
+            hint: "SQLではなく、バックスラッシュで始まる psql コマンド。",
+            explanation: "\\q は psql を終了してコマンドプロンプトに戻る。"
+          }
+        ]
+      },
+      {
+        id: "theory",
+        title: "2. DB理論",
+        source: "中間試験対策指示書、sql2026.html 副教科書復習範囲",
+        focus: [
+          "主キー・外部キー・候補キーの役割を説明できるようにする。",
+          "リレーションは理論上の集合、表はDBMS上の実装。",
+          "ACIDとMVCCは用語だけでなく、何を守る仕組みかまで書けるようにする。"
+        ],
+        pitfalls: [
+          "主キーを「重複しない列」とだけ書き、NULL不可を落とす。",
+          "ビューを実表のコピーと誤解する。",
+          "索引は検索を速くするが、更新時のコストが増える。"
+        ],
+        notes: [
+          "主キーはタプルを一意に識別する属性または属性の組で、重複不可かつNULL不可。",
+          "外部キーは別の表の主キーなどを参照し、参照整合性を守る制約。",
+          "ビュー表は SELECT の結果を表のように見せる仮想的な表。実表は実データを保存する表。",
+          "ACIDは Atomicity, Consistency, Isolation, Durability。トランザクションの信頼性を説明する基本語。",
+          "MVCCは読み手と書き手を必要以上にブロックせず、複数版のデータで同時実行を制御する方式。PostgreSQLも採用している。"
+        ],
+        questions: [
+          {
+            type: "term",
+            prompt: "表の各行を一意に識別するための属性または属性の組で、重複できずNULLも許されない。この用語を書け。",
+            answer: "主キー",
+            accepted: ["主キー", "PRIMARY KEY"],
+            keywords: [["主キー", "PRIMARY KEY", "プライマリキー"]],
+            pass: 1,
+            hint: "CREATE TABLEで PRIMARY KEY と指定する制約。",
+            explanation: "正解は主キー。行を特定するための制約で、同じ値もNULLも認めない。"
+          },
+          {
+            type: "term",
+            prompt: "ある表の列が別表の主キーなどを参照し、存在しない参照先を防いで参照整合性を保つ。この用語を書け。",
+            answer: "外部キー",
+            accepted: ["外部キー", "FOREIGN KEY"],
+            keywords: [["外部キー", "FOREIGN KEY"]],
+            pass: 1,
+            hint: "REFERENCES と一緒に使うキー制約。",
+            explanation: "正解は外部キー。教材の品目テーブルでは makercode が maker(makercode) を参照する。"
+          },
+          {
+            type: "term",
+            prompt: "関係モデルにおける数学的な集合で、行や列の順序を本質的に持たないもの。この用語を書け。",
+            answer: "リレーション",
+            accepted: ["リレーション", "relation"],
+            keywords: [["リレーション", "relation"]],
+            pass: 1,
+            hint: "表そのものではなく、関係モデル上の理論的な呼び名。",
+            explanation: "正解はリレーション。DBMSで扱う具体的な表示・構造としての表とは区別する。"
+          },
+          {
+            type: "term",
+            prompt: "SELECT文で定義された結果を、表のように見せる仮想的な表。この用語を書け。",
+            answer: "ビュー表",
+            accepted: ["ビュー表", "ビュー", "VIEW"],
+            keywords: [["ビュー", "VIEW", "ビュー表"]],
+            pass: 1,
+            hint: "CREATE VIEW AS SELECT で作る。",
+            explanation: "正解はビュー表。SQL演習4では品目販売単価ビューや売上品目ビューを作成する。"
+          },
+          {
+            type: "term",
+            prompt: "主キー以外の列などに作る検索用の索引で、検索を高速化する補助構造。この用語を書け。",
+            answer: "二次索引",
+            accepted: ["二次索引", "SECONDARY INDEX"],
+            keywords: [["二次索引", "SECONDARY INDEX"]],
+            wrongReasons: {
+              "インデックス": "「インデックス」は索引一般を指す語で、この問いは主キー以外の列などに作る索引を問うているため、用語としては「二次索引」まで書く必要があります。"
+            },
+            pass: 1,
+            hint: "ただのインデックスでは範囲が広すぎる。主キー以外などに作る索引の名前。",
+            explanation: "正解は二次索引。検索を速くできる一方、INSERTやUPDATEでは索引維持のコストが増える。"
+          },
+          {
+            type: "term",
+            prompt: "Atomicity・Consistency・Isolation・Durability からなる、トランザクションの信頼性に関する性質の総称を書け。",
+            answer: "ACID特性",
+            accepted: ["ACID特性", "ACID"],
+            keywords: [["ACID", "ACID特性"]],
+            pass: 1,
+            hint: "4語の頭文字を並べた用語。",
+            explanation: "正解はACID特性。原子性・一貫性・独立性/隔離性・永続性を表す。"
+          },
+          {
+            type: "term",
+            prompt: "データの複数の版を管理し、読み取りと更新の衝突や待ちを減らして同時実行を制御する方式。この用語を書け。",
+            answer: "多版同時実行制御",
+            accepted: ["多版同時実行制御", "MVCC", "Multi-Version Concurrency Control"],
+            keywords: [["多版同時実行制御", "MVCC", "Multi-Version Concurrency Control"]],
+            pass: 1,
+            hint: "英略語は MVCC。",
+            explanation: "正解は多版同時実行制御。PostgreSQLのホットバックアップの説明にも出てくる。"
+          }
+        ]
+      },
+      {
+        id: "sql-basic",
+        title: "3. SQL基本",
+        source: "table1-win.html、SQL演習1-2",
+        focus: [
+          "CREATE TABLE、INSERT、SELECT、UPDATE、DELETE を自力で書く。",
+          "文字列はシングルクォーテーション、SQL文はセミコロンで終える。",
+          "DELETEやUPDATEは WHERE の有無で対象が大きく変わる。"
+        ],
+        pitfalls: [
+          "文字列をダブルクォーテーションで囲む。",
+          "SELECTの列名とFROMの表名の順序を逆にする。",
+          "WHEREなしDELETEで全行削除になる。"
+        ],
+        notes: [
+          "CREATE TABLE kakakuhyo (hinmei TEXT, nedan INTEGER); のように列名と型を並べる。",
+          "INSERT INTO kakakuhyo VALUES ('ノート', 100); のように文字列は ' ' で囲む。",
+          "SELECT * FROM kakakuhyo; で全列を表示する。列別名は AS を使う。",
+          "UPDATE kakakuhyo SET nedan = nedan - 10000 WHERE hinmei = 'ノートパソコン'; のように更新対象をWHEREで絞る。"
+        ],
+        questions: [
+          {
+            type: "sql",
+            prompt: "hinmei を可変長文字列、nedan を整数として kakakuhyo テーブルを作成するSQLを書け。",
+            answer: "CREATE TABLE kakakuhyo (hinmei TEXT, nedan INTEGER);",
+            accepted: ["CREATE TABLE kakakuhyo (hinmei TEXT, nedan INTEGER);"],
+            require: ["CREATE", "TABLE", "KAKAKUHYO", "HINMEI", "TEXT", "NEDAN", "INTEGER"],
+            hint: "列定義は 括弧の中に 列名 型。",
+            explanation: "教材の価格表と同じ基本形。TEXT は可変長文字列、INTEGER は整数。"
+          },
+          {
+            type: "sql",
+            prompt: "kakakuhyo に ノート, 100 を追加するSQLを書け。",
+            answer: "INSERT INTO kakakuhyo VALUES ('ノート', 100);",
+            accepted: ["INSERT INTO kakakuhyo VALUES ('ノート', 100);"],
+            require: ["INSERT", "INTO", "KAKAKUHYO", "VALUES", "'ノート'", "100"],
+            hint: "INSERT INTO 表名 VALUES (...)。",
+            explanation: "文字列リテラルはシングルクォーテーションで囲む。"
+          },
+          {
+            type: "sql",
+            prompt: "kakakuhyo の全データ・全列を表示するSQLを書け。",
+            answer: "SELECT * FROM kakakuhyo;",
+            accepted: ["SELECT * FROM kakakuhyo;"],
+            require: ["SELECT", "*", "FROM", "KAKAKUHYO"],
+            hint: "全列は *。",
+            explanation: "SELECT 列 FROM 表 が基本形。"
+          },
+          {
+            type: "sql",
+            prompt: "kakakuhyo から hinmei を「品名」、nedan を「値段」という別名で取得するSQLを書け。",
+            answer: "SELECT hinmei AS 品名, nedan AS 値段 FROM kakakuhyo;",
+            accepted: ["SELECT hinmei AS 品名, nedan AS 値段 FROM kakakuhyo;"],
+            require: ["SELECT", "HINMEI", "AS", "品名", "NEDAN", "値段", "FROM", "KAKAKUHYO"],
+            hint: "列別名は AS。",
+            explanation: "AS は表示見出しに別名を付ける。"
+          },
+          {
+            type: "sql",
+            prompt: "ノートパソコンの値段を1万円下げるUPDATE文を書け。",
+            answer: "UPDATE kakakuhyo SET nedan = nedan - 10000 WHERE hinmei = 'ノートパソコン';",
+            accepted: ["UPDATE kakakuhyo SET nedan = nedan - 10000 WHERE hinmei = 'ノートパソコン';"],
+            require: ["UPDATE", "KAKAKUHYO", "SET", "NEDAN", "NEDAN", "10000", "WHERE", "HINMEI", "'ノートパソコン'"],
+            hint: "SET 列 = 列 - 10000、WHEREで品名を指定。",
+            explanation: "WHEREを忘れると全商品の値段を変えてしまう。"
+          },
+          {
+            type: "sql",
+            prompt: "kakakuhyo から CDプレーヤ の行を削除するSQLを書け。",
+            answer: "DELETE FROM kakakuhyo WHERE hinmei = 'CDプレーヤ';",
+            accepted: ["DELETE FROM kakakuhyo WHERE hinmei = 'CDプレーヤ';"],
+            require: ["DELETE", "FROM", "KAKAKUHYO", "WHERE", "HINMEI", "'CDプレーヤ'"],
+            hint: "DELETE FROM 表 WHERE 条件。",
+            explanation: "DELETE FROM kakakuhyo; だけだと全行が消える。"
+          },
+          {
+            type: "cmd",
+            prompt: "psqlで kakakuhyo の定義を確認するメタコマンドを書け。",
+            answer: "\\d kakakuhyo",
+            accepted: ["\\d kakakuhyo"],
+            require: ["\\D", "KAKAKUHYO"],
+            hint: "\\d の後に表名。",
+            explanation: "\\d はリレーションの定義を表示し、\\d+ は詳細表示。"
+          }
+        ]
+      },
+      {
+        id: "constraints",
+        title: "4. 制約と外部キー",
+        source: "SQL演習1",
+        focus: [
+          "PRIMARY KEY, NOT NULL, DEFAULT, UNIQUE, CHECK, FOREIGN KEY を書き分ける。",
+          "外部キーは REFERENCES で参照先表と列を書く。",
+          "制約違反がどの制約によるものか言えるようにする。"
+        ],
+        pitfalls: [
+          "CHECK (hanbaitanka >= 50) を列定義から落とす。",
+          "UNIQUE と PRIMARY KEY の違いを曖昧にする。",
+          "外部キーで存在しない M04 を挿入しようとする。"
+        ],
+        notes: [
+          "maker: makercode CHAR(3) NOT NULL PRIMARY KEY, makername TEXT DEFAULT '(未登録)'。",
+          "hinmoku: hinmokucode CHAR(5) NOT NULL PRIMARY KEY、hinmokuname TEXT NOT NULL UNIQUE、販売/仕入単価 CHECK >= 50、makercode CHAR(3) NOT NULL REFERENCES maker(makercode)。",
+          "重複した主キー、NULLの主キー、CHECK違反、UNIQUE違反、存在しない外部キー参照はエラーになる。"
+        ],
+        questions: [
+          {
+            type: "sql",
+            prompt: "メーカテーブル maker を、makercode CHAR(3) 主キー・NULL不可、makername TEXT 初期値 '(未登録)' で作成するSQLを書け。",
+            answer: "CREATE TABLE maker (makercode CHAR(3) NOT NULL PRIMARY KEY, makername TEXT DEFAULT '(未登録)');",
+            accepted: ["CREATE TABLE maker (makercode CHAR(3) NOT NULL PRIMARY KEY, makername TEXT DEFAULT '(未登録)');"],
+            require: ["CREATE", "TABLE", "MAKER", "MAKERCODE", "CHAR", "3", "NOT", "NULL", "PRIMARY", "KEY", "MAKERNAME", "TEXT", "DEFAULT", "'(未登録)'"],
+            hint: "固定長3文字は CHAR(3)。初期値は DEFAULT。",
+            explanation: "SQL演習1の最初の定義。主キーは一意性とNULL不可を担うが、教材の結果では not null も明示される。"
+          },
+          {
+            type: "sql",
+            prompt: "maker に makercode だけ M02 を追加し、makername を初期値にするSQLを書け。",
+            answer: "INSERT INTO maker(makercode) VALUES ('M02');",
+            accepted: ["INSERT INTO maker(makercode) VALUES ('M02');"],
+            require: ["INSERT", "INTO", "MAKER", "MAKERCODE", "VALUES", "'M02'"],
+            hint: "列名を指定して makercode だけ入れる。",
+            explanation: "makername には DEFAULT '(未登録)' が入る。"
+          },
+          {
+            type: "sql",
+            prompt: "maker の M02 の makername を M製作所 に更新するSQLを書け。",
+            answer: "UPDATE maker SET makername = 'M製作所' WHERE makercode = 'M02';",
+            accepted: ["UPDATE maker SET makername = 'M製作所' WHERE makercode = 'M02';"],
+            require: ["UPDATE", "MAKER", "SET", "MAKERNAME", "'M製作所'", "WHERE", "MAKERCODE", "'M02'"],
+            hint: "WHERE makercode = 'M02'。",
+            explanation: "SQL演習1ではDEFAULT値を確認したあと、UPDATEで正式なメーカ名に直す。"
+          },
+          {
+            type: "fragment",
+            prompt: "CREATE TABLE hinmoku (...) の中に書く列定義として、makercode を CHAR(3) NOT NULL かつ maker(makercode) 参照の外部キーにせよ。",
+            answer: "makercode CHAR(3) NOT NULL REFERENCES maker(makercode)",
+            accepted: ["makercode CHAR(3) NOT NULL REFERENCES maker(makercode)", "makercode CHAR(3) NOT NULL, FOREIGN KEY (makercode) REFERENCES maker(makercode)"],
+            require: ["MAKERCODE", "CHAR", "3", "NOT", "NULL", "REFERENCES", "MAKER", "MAKERCODE"],
+            hint: "CREATE TABLE全体ではなく、括弧の中の makercode 列定義を書く。CHAR(3) NOT NULL も必要。",
+            explanation: "存在しないメーカコードを品目に入れないための参照整合性制約。完全に書くと次の形になる。\nCREATE TABLE hinmoku (\n    makercode CHAR(3) NOT NULL REFERENCES maker(makercode)\n);"
+          },
+          {
+            type: "term",
+            prompt: "品目 CP003, コピー用紙A5, 販売30, 仕入20, M01 を hinmoku に追加すると、販売単価と仕入単価が50以上という条件に違反する。この制約名を書け。",
+            answer: "CHECK制約",
+            accepted: ["CHECK制約", "CHECK", "チェック制約"],
+            keywords: [["CHECK", "チェック制約", "CHECK制約"]],
+            pass: 1,
+            hint: "列の値が条件式を満たすか確認する制約。",
+            explanation: "正解はCHECK制約。SQL演習1の hinmoku は hanbaitanka >= 50 と shiiretanka >= 50 のCHECK制約を持つ。"
+          },
+          {
+            type: "term",
+            prompt: "品目 CP003, コピー用紙A4, 500, 350, M03 を追加すると、既存の品目名 コピー用紙A4 と重複して違反する。この制約名を書け。",
+            answer: "UNIQUE制約",
+            accepted: ["UNIQUE制約", "UNIQUE", "ユニーク制約", "一意制約"],
+            keywords: [["UNIQUE", "ユニーク制約", "一意制約"]],
+            pass: 1,
+            hint: "同じ値が存在しないことを要求する制約。",
+            explanation: "正解はUNIQUE制約。hinmokuname は NOT NULL かつ UNIQUE。既存名を再挿入できない。"
+          },
+          {
+            type: "term",
+            prompt: "品目 CP003, コピー用紙A5, 400, 280, M04 を追加すると、参照先 maker に M04 が存在しないため違反する。この制約名を書け。",
+            answer: "外部キー制約",
+            accepted: ["外部キー制約", "外部キー", "FOREIGN KEY"],
+            keywords: [["外部キー", "FOREIGN KEY"]],
+            pass: 1,
+            hint: "REFERENCES maker(makercode) に関係する制約。",
+            explanation: "正解は外部キー制約。参照先 maker(makercode) にない値は、hinmoku.makercode に入れられない。"
+          }
+        ]
+      },
+      {
+        id: "select-func",
+        title: "5. 抽出・関数・集約",
+        source: "SQL演習2、SQL演習3",
+        focus: [
+          "WHEREの比較、BETWEEN、IN、LIKE、NULL判定を使う。",
+          "ORDER BY、GROUP BY、HAVING の役割を分ける。",
+          "集約関数 COUNT, SUM, AVG, MAX と文字列関数 LOWER, SUBSTRING, || を書けるようにする。"
+        ],
+        pitfalls: [
+          "NULLを = NULL で判定する。",
+          "GROUP BY後の条件に WHERE を使ってしまう。",
+          "LIKEの % と _ の違いを忘れる。"
+        ],
+        notes: [
+          "M01ではない: WHERE makercode <> 'M01' または !=。",
+          "範囲: BETWEEN 200 AND 400。候補集合: IN (210, 400, 420)。",
+          "NULLではない: IS NOT NULL。",
+          "グループごとの件数: SELECT makercode, COUNT(*) FROM hinmoku GROUP BY makercode。",
+          "集約後の条件は HAVING COUNT(*) = 2。"
+        ],
+        questions: [
+          {
+            type: "sql",
+            prompt: "hinmoku から makercode が 'M01' ではない行の hinmokucode と makercode を取得せよ。",
+            answer: "SELECT hinmokucode, makercode FROM hinmoku WHERE makercode <> 'M01';",
+            accepted: ["SELECT hinmokucode, makercode FROM hinmoku WHERE makercode <> 'M01';", "SELECT hinmokucode, makercode FROM hinmoku WHERE makercode != 'M01';"],
+            require: ["SELECT", "HINMOKUCODE", "MAKERCODE", "FROM", "HINMOKU", "WHERE", "MAKERCODE", "'M01'"],
+            hint: "等しくないは <> または !=。",
+            explanation: "SQL演習2の抽出問題。列を限定して取得する。"
+          },
+          {
+            type: "sql",
+            prompt: "shiiretanka が 200 以上 400 以下の hinmoku を取得せよ。BETWEENを使うこと。",
+            answer: "SELECT * FROM hinmoku WHERE shiiretanka BETWEEN 200 AND 400;",
+            accepted: ["SELECT * FROM hinmoku WHERE shiiretanka BETWEEN 200 AND 400;"],
+            require: ["SELECT", "*", "FROM", "HINMOKU", "WHERE", "SHIIRETANKA", "BETWEEN", "200", "AND", "400"],
+            hint: "BETWEEN 下限 AND 上限。",
+            explanation: "BETWEENは両端を含む範囲条件。"
+          },
+          {
+            type: "sql",
+            prompt: "shiiretanka が 210 または 400 または 420 の hinmoku を取得せよ。INを使うこと。",
+            answer: "SELECT * FROM hinmoku WHERE shiiretanka IN (210, 400, 420);",
+            accepted: ["SELECT * FROM hinmoku WHERE shiiretanka IN (210, 400, 420);"],
+            require: ["SELECT", "*", "FROM", "HINMOKU", "WHERE", "SHIIRETANKA", "IN", "210", "400", "420"],
+            hint: "IN (...) に候補を並べる。",
+            explanation: "複数候補の一致判定は OR より IN が簡潔。"
+          },
+          {
+            type: "sql",
+            prompt: "makercode が NULL でない hinmoku を取得するSQLを書け。",
+            answer: "SELECT * FROM hinmoku WHERE makercode IS NOT NULL;",
+            accepted: ["SELECT * FROM hinmoku WHERE makercode IS NOT NULL;"],
+            require: ["SELECT", "*", "FROM", "HINMOKU", "WHERE", "MAKERCODE", "IS", "NOT", "NULL"],
+            hint: "NULLは = ではなく IS を使う。",
+            explanation: "NULLは通常の値ではないため、IS NULL / IS NOT NULL で判定する。"
+          },
+          {
+            type: "sql",
+            prompt: "hinmoku を hanbaitanka の昇順に並べ、hinmokucode と hanbaitanka だけ取得せよ。",
+            answer: "SELECT hinmokucode, hanbaitanka FROM hinmoku ORDER BY hanbaitanka ASC;",
+            accepted: ["SELECT hinmokucode, hanbaitanka FROM hinmoku ORDER BY hanbaitanka;", "SELECT hinmokucode, hanbaitanka FROM hinmoku ORDER BY hanbaitanka ASC;"],
+            require: ["SELECT", "HINMOKUCODE", "HANBAITANKA", "FROM", "HINMOKU", "ORDER", "BY", "HANBAITANKA"],
+            hint: "昇順のASCは省略できる。",
+            explanation: "ORDER BY 列名 ASC。指定しなければ通常は昇順。"
+          },
+          {
+            type: "sql",
+            prompt: "hinmoku の makercode ごとの件数を求めるSQLを書け。",
+            answer: "SELECT makercode, COUNT(*) FROM hinmoku GROUP BY makercode;",
+            accepted: ["SELECT makercode, COUNT(*) FROM hinmoku GROUP BY makercode;"],
+            require: ["SELECT", "MAKERCODE", "COUNT", "*", "FROM", "HINMOKU", "GROUP", "BY", "MAKERCODE"],
+            hint: "COUNT(*) と GROUP BY。",
+            explanation: "グループごとに集計するときは、集約しない列をGROUP BYに書く。"
+          },
+          {
+            type: "sql",
+            prompt: "hinmoku から件数が2である makercode と件数を取得せよ。",
+            answer: "SELECT makercode, COUNT(*) FROM hinmoku GROUP BY makercode HAVING COUNT(*) = 2;",
+            accepted: ["SELECT makercode, COUNT(*) FROM hinmoku GROUP BY makercode HAVING COUNT(*) = 2;"],
+            require: ["SELECT", "MAKERCODE", "COUNT", "*", "FROM", "HINMOKU", "GROUP", "BY", "MAKERCODE", "HAVING", "COUNT", "2"],
+            hint: "集約結果への条件は HAVING。",
+            explanation: "WHEREは集約前の行に対する条件、HAVINGはGROUP BY後の集約結果に対する条件。"
+          },
+          {
+            type: "sql",
+            prompt: "hinmokuname が A4 で終わる品目の hinmokucode と hinmokuname を取得せよ。",
+            answer: "SELECT hinmokucode, hinmokuname FROM hinmoku WHERE hinmokuname LIKE '%A4';",
+            accepted: ["SELECT hinmokucode, hinmokuname FROM hinmoku WHERE hinmokuname LIKE '%A4';"],
+            require: ["SELECT", "HINMOKUCODE", "HINMOKUNAME", "FROM", "HINMOKU", "WHERE", "HINMOKUNAME", "LIKE", "'%A4'"],
+            hint: "% は任意の長さの文字列。",
+            explanation: "'%A4' は末尾が A4 の文字列に一致する。"
+          },
+          {
+            type: "sql",
+            prompt: "hinmokucode を小文字で表示するSQLを書け。",
+            answer: "SELECT LOWER(hinmokucode) FROM hinmoku;",
+            accepted: ["SELECT LOWER(hinmokucode) FROM hinmoku;"],
+            require: ["SELECT", "LOWER", "HINMOKUCODE", "FROM", "HINMOKU"],
+            hint: "LOWER(列名)。",
+            explanation: "SQL演習2の関数問題。アルファベットを小文字にする。"
+          },
+          {
+            type: "sql",
+            prompt: "hinmokuname と hanbaitanka を連結し、「品目名(販売単価円)」を 商品の販売単価 という列名で表示せよ。",
+            answer: "SELECT hinmokuname || '(' || hanbaitanka || '円)' AS 商品の販売単価 FROM hinmoku;",
+            accepted: ["SELECT hinmokuname || '(' || hanbaitanka || '円)' AS 商品の販売単価 FROM hinmoku;"],
+            require: ["SELECT", "HINMOKUNAME", "||", "'('", "HANBAITANKA", "'円)'", "AS", "商品の販売単価", "FROM", "HINMOKU"],
+            hint: "PostgreSQLの文字列連結は ||。",
+            explanation: "文字列と数値を連結して表示列を作る。別名は AS 商品の販売単価。"
+          }
+        ]
+      },
+      {
+        id: "join-subquery",
+        title: "6. 結合・副問合せ",
+        source: "table1-win.html、SQL演習3",
+        focus: [
+          "内部結合は結合条件を必ず書く。",
+          "LEFT JOINは左側の表だけに存在する行も残す。",
+          "IN / NOT IN と副問合せで、別表に存在する/しない値を使う。"
+        ],
+        pitfalls: [
+          "結合条件を忘れて直積になる。",
+          "同じ列名 hinmokucode をどちらの表か修飾しない。",
+          "NOT IN の対象範囲を副問合せ内で絞り忘れる。"
+        ],
+        notes: [
+          "古い書き方: FROM hinmoku, uriage WHERE hinmoku.hinmokucode = uriage.hinmokucode。",
+          "明示的結合: FROM hinmoku AS h JOIN uriage AS u ON h.hinmokucode = u.hinmokucode。",
+          "売上に存在する品目: WHERE hinmokucode IN (SELECT hinmokucode FROM uriage)。",
+          "売上実績のない品目: WHERE hinmokucode NOT IN (SELECT hinmokucode FROM uriage ...)。"
+        ],
+        questions: [
+          {
+            type: "sql",
+            prompt: "hinmoku と uriage を結合し、uriageno, hinmokuname, hinmokucode を uriageno 昇順で取得せよ。",
+            answer: "SELECT u.uriageno, h.hinmokuname, h.hinmokucode FROM hinmoku AS h JOIN uriage AS u ON h.hinmokucode = u.hinmokucode ORDER BY u.uriageno;",
+            accepted: ["SELECT u.uriageno, h.hinmokuname, h.hinmokucode FROM hinmoku AS h JOIN uriage AS u ON h.hinmokucode = u.hinmokucode ORDER BY u.uriageno;"],
+            require: ["SELECT", "URIAGENO", "HINMOKUNAME", "HINMOKUCODE", "FROM", "HINMOKU", "JOIN", "URIAGE", "ON", "ORDER", "BY", "URIAGENO"],
+            hint: "hinmokucode 同士を ON で結ぶ。",
+            explanation: "SQL演習3の結合問題。売上番号は uriage 側、品目名は hinmoku 側にある。"
+          },
+          {
+            type: "sql",
+            prompt: "hinmoku と uriage から hinmokucode 昇順、uriagedate 降順で hinmokucode, uriageno, hinmokuname, uriagedate を取得せよ。",
+            answer: "SELECT h.hinmokucode, u.uriageno, h.hinmokuname, u.uriagedate FROM hinmoku AS h JOIN uriage AS u ON h.hinmokucode = u.hinmokucode ORDER BY h.hinmokucode ASC, u.uriagedate DESC;",
+            accepted: ["SELECT h.hinmokucode, u.uriageno, h.hinmokuname, u.uriagedate FROM hinmoku AS h JOIN uriage AS u ON h.hinmokucode = u.hinmokucode ORDER BY h.hinmokucode, u.uriagedate DESC;"],
+            require: ["SELECT", "HINMOKUCODE", "URIAGENO", "HINMOKUNAME", "URIAGEDATE", "FROM", "HINMOKU", "JOIN", "URIAGE", "ON", "ORDER", "BY", "HINMOKUCODE", "URIAGEDATE", "DESC"],
+            hint: "ORDER BY は複数列を書ける。",
+            explanation: "1つ目のキーは品目コード昇順、2つ目のキーは売上日降順。"
+          },
+          {
+            type: "sql",
+            prompt: "売上金額を hanbaitanka * uriagesuryo として、uriageno, hinmokuname, hinmokucode, 売上金額 を取得せよ。",
+            answer: "SELECT u.uriageno, h.hinmokuname, h.hinmokucode, u.hanbaitanka * u.uriagesuryo AS 売上金額 FROM hinmoku AS h JOIN uriage AS u ON h.hinmokucode = u.hinmokucode ORDER BY u.uriageno;",
+            accepted: ["SELECT u.uriageno, h.hinmokuname, h.hinmokucode, u.hanbaitanka * u.uriagesuryo AS 売上金額 FROM hinmoku AS h JOIN uriage AS u ON h.hinmokucode = u.hinmokucode ORDER BY u.uriageno;"],
+            require: ["SELECT", "URIAGENO", "HINMOKUNAME", "HINMOKUCODE", "HANBAITANKA", "*", "URIAGESURYO", "AS", "売上金額", "FROM", "HINMOKU", "JOIN", "URIAGE", "ON"],
+            hint: "計算列に AS 売上金額。",
+            explanation: "売上金額は売上テーブルの販売単価と売上数量から計算する。"
+          },
+          {
+            type: "sql",
+            prompt: "品目テーブルにのみ存在する品目も残す結合で、uriageno, hinmokuname, hinmokucode を取得せよ。",
+            answer: "SELECT u.uriageno, h.hinmokuname, h.hinmokucode FROM hinmoku AS h LEFT JOIN uriage AS u ON h.hinmokucode = u.hinmokucode ORDER BY u.uriageno;",
+            accepted: ["SELECT u.uriageno, h.hinmokuname, h.hinmokucode FROM hinmoku AS h LEFT JOIN uriage AS u ON h.hinmokucode = u.hinmokucode ORDER BY u.uriageno;"],
+            require: ["SELECT", "URIAGENO", "HINMOKUNAME", "HINMOKUCODE", "FROM", "HINMOKU", "LEFT", "JOIN", "URIAGE", "ON"],
+            hint: "左側を hinmoku にして LEFT JOIN。",
+            explanation: "LEFT JOINは左表 hinmoku の行を残すため、未売上品目も表示できる。"
+          },
+          {
+            type: "sql",
+            prompt: "売上テーブルに存在する品目コードの品目名を、副問合せを使って hinmoku から取得せよ。",
+            answer: "SELECT hinmokuname FROM hinmoku WHERE hinmokucode IN (SELECT hinmokucode FROM uriage);",
+            accepted: ["SELECT hinmokuname FROM hinmoku WHERE hinmokucode IN (SELECT hinmokucode FROM uriage);"],
+            require: ["SELECT", "HINMOKUNAME", "FROM", "HINMOKU", "WHERE", "HINMOKUCODE", "IN", "SELECT", "HINMOKUCODE", "FROM", "URIAGE"],
+            hint: "IN (SELECT ... FROM uriage)。",
+            explanation: "副問合せの結果集合に含まれる品目コードだけを外側で取得する。"
+          },
+          {
+            type: "sql",
+            prompt: "2004-05-10から2004-05-12に売上実績のない品目名を、副問合せで取得せよ。",
+            answer: "SELECT hinmokuname FROM hinmoku WHERE hinmokucode NOT IN (SELECT hinmokucode FROM uriage WHERE uriagedate BETWEEN '2004-05-10' AND '2004-05-12');",
+            accepted: ["SELECT hinmokuname FROM hinmoku WHERE hinmokucode NOT IN (SELECT hinmokucode FROM uriage WHERE uriagedate BETWEEN '2004-05-10' AND '2004-05-12');"],
+            require: ["SELECT", "HINMOKUNAME", "FROM", "HINMOKU", "WHERE", "HINMOKUCODE", "NOT", "IN", "SELECT", "HINMOKUCODE", "FROM", "URIAGE", "URIAGEDATE", "BETWEEN", "'2004-05-10'", "'2004-05-12'"],
+            hint: "NOT IN の副問合せ側で売上日を BETWEEN で絞る。",
+            explanation: "指定期間の売上に現れた品目コードを除外し、残った品目名を取得する。"
+          }
+        ]
+      },
+      {
+        id: "view-index",
+        title: "7. ビュー・インデックス",
+        source: "SQL演習4、理論範囲",
+        focus: [
+          "ビューは CREATE VIEW ビュー名 AS SELECT ... で作る。",
+          "DROP VIEW と DROP INDEX を区別する。",
+          "インデックスは CREATE INDEX 名前 ON 表(列, 列) で作る。"
+        ],
+        pitfalls: [
+          "CREATE VIEW の AS SELECT を落とす。",
+          "ビューを実表のコピーと書く。",
+          "インデックス作成後にSELECT結果の見た目が変わると思う。"
+        ],
+        notes: [
+          "品目販売単価ビュー: hinmokuから hinmokucode, hinmokuname, hanbaitanka を取得。",
+          "売上品目ビュー: uriage と hinmoku を結合し、売上番号・品目コード・品目名・売上数量・売上日を見せる。",
+          "未売上品目ビュー: 売上に存在しない品目コードを NOT IN などで抽出。",
+          "インデックスは検索を速くする補助構造で、見かけの表データは変わらない。"
+        ],
+        questions: [
+          {
+            type: "sql",
+            prompt: "hinmoku から hinmokucode, hinmokuname, hanbaitanka を取得するビュー hinmokuhanbaitanka を作成せよ。",
+            answer: "CREATE VIEW hinmokuhanbaitanka AS SELECT hinmokucode, hinmokuname, hanbaitanka FROM hinmoku;",
+            accepted: ["CREATE VIEW hinmokuhanbaitanka AS SELECT hinmokucode, hinmokuname, hanbaitanka FROM hinmoku;"],
+            require: ["CREATE", "VIEW", "HINMOKUHANBAITANKA", "AS", "SELECT", "HINMOKUCODE", "HINMOKUNAME", "HANBAITANKA", "FROM", "HINMOKU"],
+            hint: "CREATE VIEW ビュー名 AS SELECT ...。",
+            explanation: "ビューはSELECTの結果を表のように扱うための定義。"
+          },
+          {
+            type: "sql",
+            prompt: "売上実績のない品目の hinmokucode と hinmokuname を表示するビュー miuriagehinmoku を作成せよ。",
+            answer: "CREATE VIEW miuriagehinmoku AS SELECT hinmokucode, hinmokuname FROM hinmoku WHERE hinmokucode NOT IN (SELECT hinmokucode FROM uriage);",
+            accepted: ["CREATE VIEW miuriagehinmoku AS SELECT hinmokucode, hinmokuname FROM hinmoku WHERE hinmokucode NOT IN (SELECT hinmokucode FROM uriage);"],
+            require: ["CREATE", "VIEW", "MIURIAGEHINMOKU", "AS", "SELECT", "HINMOKUCODE", "HINMOKUNAME", "FROM", "HINMOKU", "WHERE", "HINMOKUCODE", "NOT", "IN", "SELECT", "HINMOKUCODE", "FROM", "URIAGE"],
+            hint: "未売上は uriage に NOT IN。",
+            explanation: "SQL演習4の未売上品目ビュー。副問合せの考え方も同時に問われる。"
+          },
+          {
+            type: "sql",
+            prompt: "ビュー miuriagehinmoku を削除するSQLを書け。",
+            answer: "DROP VIEW miuriagehinmoku;",
+            accepted: ["DROP VIEW miuriagehinmoku;"],
+            require: ["DROP", "VIEW", "MIURIAGEHINMOKU"],
+            hint: "表ではなくビューを消す。",
+            explanation: "ビュー定義を削除する。実表 hinmoku や uriage を消すわけではない。"
+          },
+          {
+            type: "sql",
+            prompt: "hinmoku の hinmokucode と makercode に hinmokuindex というインデックスを作成せよ。",
+            answer: "CREATE INDEX hinmokuindex ON hinmoku(hinmokucode, makercode);",
+            accepted: ["CREATE INDEX hinmokuindex ON hinmoku(hinmokucode, makercode);"],
+            require: ["CREATE", "INDEX", "HINMOKUINDEX", "ON", "HINMOKU", "HINMOKUCODE", "MAKERCODE"],
+            hint: "CREATE INDEX 名前 ON 表(列, 列)。",
+            explanation: "SQL演習4の品目インデックス。検索を速くするための補助構造。"
+          },
+          {
+            type: "sql",
+            prompt: "インデックス hinmokuindex を削除するSQLを書け。",
+            answer: "DROP INDEX hinmokuindex;",
+            accepted: ["DROP INDEX hinmokuindex;"],
+            require: ["DROP", "INDEX", "HINMOKUINDEX"],
+            hint: "DROP INDEX。",
+            explanation: "インデックスの削除で、表のデータ自体は削除されない。"
+          }
+        ]
+      },
+      {
+        id: "backup",
+        title: "8. バックアップ",
+        source: "backup-win.html",
+        focus: [
+          "コールドバックアップとホットバックアップの違いを説明する。",
+          "pg_dump、psql -f、pg_restore の役割を分ける。",
+          "pg_dumpの主要オプションを覚える。"
+        ],
+        pitfalls: [
+          "コールドバックアップでDBを停止しない。",
+          "pg_restoreに使うには tar形式や圧縮形式でdumpしておく必要がある。",
+          "psqlで戻す場合はユーザや権限を先に用意する必要がある。"
+        ],
+        notes: [
+          "コールドバックアップはDBを停止し、データディレクトリを権限を保ってコピーする。",
+          "ホットバックアップはDBを停止せずに行う。PostgreSQLではpg_dumpが代表的。",
+          "pg_dump -f test.dump -U postgres test でファイルに保存する。",
+          "psql -U postgres -d test -f test.dump -e でSQL形式のdumpを戻す。",
+          "pg_restore -U postgres -d newdb newdb.tar はtar/カスタム形式のアーカイブを復元する。"
+        ],
+        questions: [
+          {
+            type: "term",
+            prompt: "データベースを停止し、データディレクトリを権限やパーミッションを保って丸ごとコピーするバックアップ方式。この用語を書け。",
+            answer: "コールドバックアップ",
+            accepted: ["コールドバックアップ", "オフラインバックアップ", "cold backup"],
+            keywords: [["コールドバックアップ", "オフラインバックアップ", "cold backup"]],
+            pass: 1,
+            hint: "停止して取るので「熱い」ほうではない。",
+            explanation: "正解はコールドバックアップ。教材では C:\\PostgreSQL\\X.X\\data を xcopy /E /I でコピーする例が示されている。"
+          },
+          {
+            type: "term",
+            prompt: "データベースを停止せずに行うオンラインバックアップ方式。この用語を書け。",
+            answer: "ホットバックアップ",
+            accepted: ["ホットバックアップ", "オンラインバックアップ", "hot backup"],
+            keywords: [["ホットバックアップ", "オンラインバックアップ", "hot backup"]],
+            pass: 1,
+            hint: "停止せずに取るバックアップ。",
+            explanation: "正解はホットバックアップ。PostgreSQLでは pg_dump が代表的で、MVCCにより稼働中のバックアップを取りやすい。"
+          },
+          {
+            type: "cmd",
+            prompt: "postgresユーザで test データベースを test.dump に保存する pg_dump コマンドを書け。",
+            answer: "pg_dump -f test.dump -U postgres test",
+            accepted: ["pg_dump -f test.dump -U postgres test"],
+            require: ["PG_DUMP", "-F", "TEST.DUMP", "-U", "POSTGRES", "TEST"],
+            hint: "-f ファイル名 -U ユーザ名 データベース名。",
+            explanation: "教材では pg_dump -f test.dump -U postgres test としている。"
+          },
+          {
+            type: "cmd",
+            prompt: "SQL形式の test.dump を test データベースへ psql でリストアし、実行クエリを表示するコマンドを書け。",
+            answer: "psql -U postgres -d test -f test.dump -e",
+            accepted: ["psql -U postgres -d test -f test.dump -e"],
+            require: ["PSQL", "-U", "POSTGRES", "-D", "TEST", "-F", "TEST.DUMP", "-E"],
+            hint: "-d がDB指定、-f がファイル、-e がクエリ表示。",
+            explanation: "psqlで戻す場合、書き戻すDBとユーザ・権限を先に用意しておく必要がある。"
+          },
+          {
+            type: "cmd",
+            prompt: "newdb.tar を newdb に pg_restore でリストアするコマンドを書け。",
+            answer: "pg_restore -U postgres -d newdb newdb.tar",
+            accepted: ["pg_restore -U postgres -d newdb newdb.tar"],
+            require: ["PG_RESTORE", "-U", "POSTGRES", "-D", "NEWDB", "NEWDB.TAR"],
+            hint: "pg_restore -U 管理者 -d DB名 アーカイブ名。",
+            explanation: "pg_restoreは pg_dump -Ft や -Fc で作ったアーカイブを柔軟に復元できる。"
+          },
+          {
+            type: "term",
+            prompt: "pg_dumpで「スキーマのみ」を出力するオプションを書け。",
+            answer: "-s",
+            accepted: ["-s"],
+            keywords: [["-s"]],
+            pass: 1,
+            hint: "schema の s。",
+            explanation: "正解は -s。-a はデータのみ、-t はテーブル単位の出力。"
+          }
+        ]
+      },
+      {
+        id: "users",
+        title: "9. ユーザ管理",
+        source: "grant-revoke-win.html、win-user183.html",
+        focus: [
+          "CREATE USER, ALTER USER, DROP USER を書く。",
+          "GRANT は権限付与、REVOKE は権限剥奪。",
+          "テーブル所有者以外のユーザは、権限がなければSELECTもできない。"
+        ],
+        pitfalls: [
+          "GRANT SELECT と GRANT ALL を混同する。",
+          "dbpuserで最初から hinmoku を読めると思う。",
+          "実運用で練習と同じくALL権限を気軽に与える。"
+        ],
+        notes: [
+          "dbpuser はデータベースプログラミング演習で使うユーザとして作成する。",
+          "CREATE USER dbpuser PASSWORD 'hogehoge';",
+          "GRANT SELECT ON hinmoku TO dbpuser; でSELECTだけ許可。",
+          "GRANT ALL ON hinmoku TO dbpuser; で全操作を許可。",
+          "権限がない状態で SELECT * FROM hinmoku; を実行すると permission denied になる。"
+        ],
+        questions: [
+          {
+            type: "sql",
+            prompt: "dbpuser をパスワード hogehoge で作成するSQLを書け。",
+            answer: "CREATE USER dbpuser PASSWORD 'hogehoge';",
+            accepted: ["CREATE USER dbpuser PASSWORD 'hogehoge';"],
+            require: ["CREATE", "USER", "DBPUSER", "PASSWORD", "'HOGEHOGE'"],
+            hint: "CREATE USER ユーザ名 PASSWORD '...';",
+            explanation: "教材では後半の演習用に dbpuser を作成する。"
+          },
+          {
+            type: "sql",
+            prompt: "dbpuser のパスワードを hogehoge に変更するSQLを書け。",
+            answer: "ALTER USER dbpuser PASSWORD 'hogehoge';",
+            accepted: ["ALTER USER dbpuser PASSWORD 'hogehoge';"],
+            require: ["ALTER", "USER", "DBPUSER", "PASSWORD", "'HOGEHOGE'"],
+            hint: "変更は ALTER USER。",
+            explanation: "ユーザ作成後のパスワード変更には ALTER USER を使う。"
+          },
+          {
+            type: "sql",
+            prompt: "dbpuser に hinmoku テーブルの SELECT 権限だけを与えるSQLを書け。",
+            answer: "GRANT SELECT ON hinmoku TO dbpuser;",
+            accepted: ["GRANT SELECT ON hinmoku TO dbpuser;"],
+            require: ["GRANT", "SELECT", "ON", "HINMOKU", "TO", "DBPUSER"],
+            hint: "GRANT 権限 ON オブジェクト TO ユーザ。",
+            explanation: "SELECTはできるが、INSERTなどはまだ permission denied になる。"
+          },
+          {
+            type: "sql",
+            prompt: "dbpuser に uriage テーブルの全権限を与えるSQLを書け。",
+            answer: "GRANT ALL ON uriage TO dbpuser;",
+            accepted: ["GRANT ALL ON uriage TO dbpuser;"],
+            require: ["GRANT", "ALL", "ON", "URIAGE", "TO", "DBPUSER"],
+            hint: "全部の権限は ALL。",
+            explanation: "教材では練習として hinmoku, uriage, maker に ALL を与える。実運用では慎重に行う。"
+          },
+          {
+            type: "sql",
+            prompt: "dbpuser から hinmoku の SELECT 権限を取り消すSQLを書け。",
+            answer: "REVOKE SELECT ON hinmoku FROM dbpuser;",
+            accepted: ["REVOKE SELECT ON hinmoku FROM dbpuser;"],
+            require: ["REVOKE", "SELECT", "ON", "HINMOKU", "FROM", "DBPUSER"],
+            hint: "GRANTの逆。TOではなくFROM。",
+            explanation: "REVOKE は与えた権限を取り消す。"
+          },
+          {
+            type: "term",
+            prompt: "dbpuser が権限なしで SELECT * FROM hinmoku; を実行したときに出る代表的なエラー文を書け。",
+            answer: "permission denied for relation hinmoku",
+            accepted: ["permission denied for relation hinmoku", "permission denied"],
+            keywords: [["permission denied", "権限がない"]],
+            pass: 1,
+            hint: "教材のエラー表示は英語で permission から始まる。",
+            explanation: "正解は permission denied for relation hinmoku。表を作成したユーザにしか最初は利用権限がないため、GRANTが必要。"
+          }
+        ]
+      }
+    ];
+
+    const schemas = `
+maker(makercode CHAR(3) PRIMARY KEY NOT NULL, makername TEXT DEFAULT '(未登録)')
+hinmoku(hinmokucode CHAR(5) PRIMARY KEY NOT NULL, hinmokuname TEXT NOT NULL UNIQUE, hanbaitanka INTEGER CHECK >= 50, shiiretanka INTEGER CHECK >= 50, makercode CHAR(3) NOT NULL REFERENCES maker)
+uriage(uriageno CHAR(5) PRIMARY KEY NOT NULL, hinmokucode CHAR(5) NOT NULL REFERENCES hinmoku, hanbaitanka INTEGER CHECK >= 0, uriagesuryo INTEGER CHECK >= 1, uriagedate DATE NOT NULL)
+`;
+
+    const state = {
+      chapter: 0,
+      mode: "learn",
+      qIndex: 0,
+      weakOnly: false,
+      progress: JSON.parse(localStorage.getItem("db-midterm-progress-v1") || "{}")
+    };
+
+    const els = {
+      chapterList: document.getElementById("chapterList"),
+      chapterName: document.getElementById("chapterName"),
+      chapterStatus: document.getElementById("chapterStatus"),
+      learnPanel: document.getElementById("learnPanel"),
+      practicePanel: document.getElementById("practicePanel"),
+      focusList: document.getElementById("focusList"),
+      pitfallList: document.getElementById("pitfallList"),
+      sourceText: document.getElementById("sourceText"),
+      prompt: document.getElementById("prompt"),
+      contextBox: document.getElementById("contextBox"),
+      answerBox: document.getElementById("answerBox"),
+      memoBox: document.getElementById("memoBox"),
+      memoList: document.getElementById("memoList"),
+      feedback: document.getElementById("feedback"),
+      answerArea: document.getElementById("answerArea"),
+      questionType: document.getElementById("questionType"),
+      questionCount: document.getElementById("questionCount"),
+      questionSource: document.getElementById("questionSource"),
+      reviewToggle: document.getElementById("reviewToggle"),
+      statusLabel: document.getElementById("statusLabel"),
+      metricCorrect: document.getElementById("metricCorrect"),
+      metricTried: document.getElementById("metricTried"),
+      metricReview: document.getElementById("metricReview"),
+      metricRate: document.getElementById("metricRate"),
+      totalProgress: document.getElementById("totalProgress"),
+      exportDataBtn: document.getElementById("exportDataBtn"),
+      importDataBtn: document.getElementById("importDataBtn"),
+      importDataInput: document.getElementById("importDataInput"),
+      dataStatus: document.getElementById("dataStatus")
+    };
+
+    function normalizeText(value) {
+      return String(value || "")
+        .replace(/[Ａ-Ｚａ-ｚ０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .replace(/[“”]/g, '"')
+        .replace(/[‘’]/g, "'")
+        .replace(/；/g, ";")
+        .replace(/，/g, ",")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function normalizeSql(value) {
+      return normalizeText(value)
+        .replace(/\s*([(),;=*<>])\s*/g, "$1")
+        .toUpperCase();
+    }
+
+    function normalizeTerm(value) {
+      return normalizeText(value).toUpperCase();
+    }
+
+    function tokenHit(answer, token) {
+      const norm = normalizeSql(answer);
+      const raw = normalizeText(answer).toUpperCase();
+      const t = normalizeText(token).toUpperCase();
+      if (t === "||" || t === "*" || t === "\\D") return raw.includes(t);
+      return norm.includes(t.replace(/\s+/g, ""));
+    }
+
+    function grade(question, answer) {
+      const typed = normalizeText(answer);
+      if (!typed) return { ok: false, reason: "empty" };
+
+      const wrongReason = question.wrongReasons?.[typed] || question.wrongReasons?.[normalizeTerm(typed)];
+      if (wrongReason) return { ok: false, reason: "specific", message: wrongReason };
+
+      if (question.type === "sql" && !typed.endsWith(";")) {
+        return { ok: false, reason: "semicolon", message: "SQL文は末尾の ; まで書けて正解です。筆記でもセミコロン抜けは不正解として扱います。" };
+      }
+
+      const acceptedMatch = question.accepted?.some(a => {
+        const normalize = question.type === "term" ? normalizeTerm : normalizeSql;
+        return normalize(a) === normalize(typed);
+      });
+      if (acceptedMatch) {
+        return { ok: true, reason: "exact" };
+      }
+
+      if (question.type === "sql" || question.type === "fragment") {
+        return { ok: false, reason: "strict-sql", message: "SQLの構文が正解例と一致していません。余計な語、引用符、テーブル名・列名の抜け、句の順序を確認してください。" };
+      }
+
+      if (question.requireAny) {
+        const ok = question.requireAny.some(group => group.every(token => tokenHit(typed, token)));
+        return { ok, reason: ok ? "tokens" : "tokens" };
+      }
+
+      if (question.require) {
+        const missing = question.require.filter(token => !tokenHit(typed, token));
+        const ok = missing.length === 0;
+        return { ok, missing, reason: "tokens" };
+      }
+
+      if (question.keywords) {
+        const plain = normalizeText(typed).toLowerCase();
+        let hits = 0;
+        const missing = [];
+        question.keywords.forEach(group => {
+          const matched = group.some(word => plain.includes(normalizeText(word).toLowerCase()));
+          if (matched) hits += 1;
+          else missing.push(group[0]);
+        });
+        return { ok: hits >= (question.pass || question.keywords.length), hits, missing, reason: "keywords" };
+      }
+
+      return { ok: false, reason: "unknown" };
+    }
+
+    const schemaCatalog = [
+      { table: "kakakuhyo", columns: ["hinmei", "nedan"] },
+      { table: "bumonhyo", columns: ["hinmei", "basyo"] },
+      { table: "maker", columns: ["makercode", "makername"] },
+      { table: "hinmoku", columns: ["hinmokucode", "hinmokuname", "hanbaitanka", "shiiretanka", "makercode"] },
+      { table: "uriage", columns: ["uriageno", "hinmokucode", "hanbaitanka", "uriagesuryo", "uriagedate"] },
+      { table: "newhinmoku", columns: ["hinmokucode", "hinmokuname", "hanbaitanka", "shiiretanka", "makercode"] }
+    ];
+
+    function tableColumnReference(q) {
+      const haystack = normalizeTerm(`${q.prompt} ${q.answer} ${(q.accepted || []).join(" ")}`);
+      const rows = schemaCatalog
+        .filter(schema => haystack.includes(schema.table.toUpperCase()) || schema.columns.some(col => haystack.includes(col.toUpperCase())))
+        .map(schema => {
+          const cols = schema.columns.filter(col => haystack.includes(col.toUpperCase()));
+          return `- ${schema.table}: ${cols.length ? cols.join(", ") : schema.columns.join(", ")}`;
+        });
+      if (!rows.length) return "";
+      return `参照する表・列\n${rows.join("\n")}`;
+    }
+
+    function qKey(chapterId, index) {
+      return `${chapterId}:${index}`;
+    }
+
+    function saveProgress() {
+      localStorage.setItem("db-midterm-progress-v1", JSON.stringify(state.progress));
+      renderMetrics();
+      renderChapterList();
+      renderMemoList();
+    }
+
+    function exportData() {
+      const payload = {
+        app: "db-midterm-trainer",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        progress: state.progress
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+      a.href = url;
+      a.download = `db-midterm-progress-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      els.dataStatus.textContent = "JSONを書き出しました。";
+    }
+
+    function normalizeImportedProgress(data) {
+      if (data && typeof data === "object" && data.progress && typeof data.progress === "object") {
+        return data.progress;
+      }
+      if (data && typeof data === "object" && !Array.isArray(data)) {
+        return data;
+      }
+      throw new Error("進捗JSONとして読み取れません。");
+    }
+
+    function importDataFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        try {
+          const imported = normalizeImportedProgress(JSON.parse(reader.result));
+          const ok = window.confirm("JSONの内容で現在の進捗・復習フラグ・メモを置き換えます。読み込みますか？");
+          if (!ok) {
+            els.dataStatus.textContent = "読み込みをキャンセルしました。";
+            return;
+          }
+          state.progress = imported;
+          localStorage.setItem("db-midterm-progress-v1", JSON.stringify(state.progress));
+          els.dataStatus.textContent = "JSONを読み込みました。";
+          render();
+        } catch (error) {
+          els.dataStatus.textContent = `読み込み失敗: ${error.message}`;
+        } finally {
+          els.importDataInput.value = "";
+        }
+      });
+      reader.addEventListener("error", () => {
+        els.dataStatus.textContent = "読み込み失敗: ファイルを読めませんでした。";
+        els.importDataInput.value = "";
+      });
+      reader.readAsText(file, "utf-8");
+    }
+
+    function allQuestions() {
+      return chapters.flatMap(ch => ch.questions.map((q, i) => ({ ch, q, i })));
+    }
+
+    function chapterStats(chapter) {
+      let tried = 0;
+      let correct = 0;
+      let review = 0;
+      chapter.questions.forEach((_, i) => {
+        const p = state.progress[qKey(chapter.id, i)];
+        if (p?.tried) tried += 1;
+        if (p?.correct) correct += 1;
+        if (p?.review) review += 1;
+      });
+      return { tried, correct, review, total: chapter.questions.length };
+    }
+
+    function renderMetrics() {
+      const items = allQuestions();
+      const tried = items.filter(x => state.progress[qKey(x.ch.id, x.i)]?.tried).length;
+      const correct = items.filter(x => state.progress[qKey(x.ch.id, x.i)]?.correct).length;
+      const review = items.filter(x => state.progress[qKey(x.ch.id, x.i)]?.review).length;
+      els.metricCorrect.textContent = correct;
+      els.metricTried.textContent = tried;
+      els.metricReview.textContent = review;
+      els.metricRate.textContent = tried ? `${Math.round(correct / tried * 100)}%` : "0%";
+      els.totalProgress.value = Math.round(correct / items.length * 100);
+    }
+
+    function renderChapterList() {
+      els.chapterList.innerHTML = "";
+      chapters.forEach((chapter, index) => {
+        const stats = chapterStats(chapter);
+        const btn = document.createElement("button");
+        btn.className = `chapter-btn${index === state.chapter ? " active" : ""}`;
+        btn.type = "button";
+        btn.innerHTML = `
+          <span class="chapter-title">${chapter.title}</span>
+          <progress value="${stats.correct}" max="${stats.total}"></progress>
+          <span class="chapter-meta">${stats.correct}/${stats.total} 正解　${stats.tried} 解答　${stats.review} 復習</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.chapter = index;
+          state.qIndex = 0;
+          render();
+        });
+        els.chapterList.appendChild(btn);
+      });
+    }
+
+    function currentQuestions() {
+      const chapter = chapters[state.chapter];
+      if (state.mode !== "weak") return chapter.questions.map((q, i) => ({ q, i }));
+      const weak = chapter.questions
+        .map((q, i) => ({ q, i }))
+        .filter(item => {
+          const p = state.progress[qKey(chapter.id, item.i)];
+          return p?.review || (p?.tried && !p?.correct);
+        });
+      return weak.length ? weak : chapter.questions.map((q, i) => ({ q, i }));
+    }
+
+    function renderLearn(chapter) {
+      const noteHtml = chapter.notes.map(note => `<div class="note">${note}</div>`).join("");
+      els.learnPanel.innerHTML = `
+        <h3>学習メモ</h3>
+        <div class="learn-grid">${noteHtml}</div>
+        <div class="schema">
+          <h3>演習で使う主要スキーマ</h3>
+          <pre>${schemas.trim()}</pre>
+        </div>
+      `;
+    }
+
+    function renderQuestion(chapter) {
+      const list = currentQuestions();
+      if (state.qIndex >= list.length) state.qIndex = 0;
+      const item = list[state.qIndex];
+      const q = item.q;
+      els.questionType.textContent = q.type === "sql" ? "SQL筆記" : q.type === "fragment" ? "SQL断片" : q.type === "cmd" ? "コマンド" : "用語名";
+      els.questionCount.textContent = `${state.qIndex + 1}/${list.length}`;
+      els.questionSource.textContent = chapter.title;
+      els.prompt.textContent = q.prompt;
+      const reference = q.context || tableColumnReference(q);
+      els.contextBox.textContent = reference;
+      els.contextBox.classList.toggle("hidden", !reference);
+      els.answerBox.value = "";
+      els.memoBox.value = state.progress[qKey(chapter.id, item.i)]?.note || "";
+      els.feedback.className = "feedback";
+      els.feedback.textContent = "";
+      els.answerArea.className = "answer";
+      els.answerArea.innerHTML = answerHtml(q);
+      renderStudyStatus(chapter, item.i);
+    }
+
+    function answerHtml(q) {
+      return `
+        <h3>正解例</h3>
+        <pre>${escapeHtml(q.answer)}</pre>
+        <h3>解説</h3>
+        <p>${escapeHtml(q.explanation)}</p>
+      `;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderSide(chapter) {
+      els.focusList.innerHTML = chapter.focus.map(x => `<li>${x}</li>`).join("");
+      els.pitfallList.innerHTML = chapter.pitfalls.map(x => `<li>${x}</li>`).join("");
+      els.sourceText.textContent = chapter.source;
+      renderMemoList();
+    }
+
+    function renderMemoList() {
+      const notes = [];
+      chapters.forEach((chapter, chapterIndex) => {
+        chapter.questions.forEach((q, questionIndex) => {
+          const note = state.progress[qKey(chapter.id, questionIndex)]?.note?.trim();
+          if (note) notes.push({ chapter, chapterIndex, questionIndex, q, note });
+        });
+      });
+      if (!notes.length) {
+        els.memoList.innerHTML = '<p class="source">まだメモはありません。</p>';
+        return;
+      }
+      els.memoList.innerHTML = "";
+      notes.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "memo-item";
+        div.innerHTML = `
+          <button type="button">${escapeHtml(item.chapter.title)} / Q${item.questionIndex + 1}</button>
+          <p>${escapeHtml(item.note)}</p>
+        `;
+        div.querySelector("button").addEventListener("click", () => {
+          state.chapter = item.chapterIndex;
+          state.mode = "practice";
+          state.qIndex = item.questionIndex;
+          render();
+        });
+        els.memoList.appendChild(div);
+      });
+    }
+
+    function renderModes() {
+      document.getElementById("learnMode").classList.toggle("active", state.mode === "learn");
+      document.getElementById("practiceMode").classList.toggle("active", state.mode === "practice");
+      document.getElementById("weakMode").classList.toggle("active", state.mode === "weak");
+      els.learnPanel.classList.toggle("hidden", state.mode !== "learn");
+      els.practicePanel.classList.toggle("hidden", state.mode === "learn");
+    }
+
+    function currentQuestionItem() {
+      return currentQuestions()[state.qIndex];
+    }
+
+    function renderStudyStatus(chapter, index) {
+      const p = state.progress[qKey(chapter.id, index)] || {};
+      els.reviewToggle.checked = Boolean(p.review);
+      els.statusLabel.className = "status-pill";
+      if (p.review) els.statusLabel.classList.add("review");
+      if (!p.tried) {
+        els.statusLabel.textContent = p.review ? "未解答・復習" : "未解答";
+        return;
+      }
+      els.statusLabel.classList.add(p.correct ? "ok" : "no");
+      els.statusLabel.textContent = `${p.correct ? "正解" : "不正解"}${p.review ? "・復習" : ""}`;
+    }
+
+    function render() {
+      const chapter = chapters[state.chapter];
+      const stats = chapterStats(chapter);
+      els.chapterName.textContent = chapter.title;
+      els.chapterStatus.textContent = `${stats.correct}/${stats.total} 正解、${stats.tried} 解答済み、${stats.review} 復習`;
+      renderLearn(chapter);
+      renderSide(chapter);
+      renderModes();
+      if (state.mode !== "learn") renderQuestion(chapter);
+      renderMetrics();
+      renderChapterList();
+    }
+
+    function markResult(ok) {
+      const chapter = chapters[state.chapter];
+      const item = currentQuestionItem();
+      const key = qKey(chapter.id, item.i);
+      const previous = state.progress[key] || {};
+      state.progress[key] = {
+        tried: true,
+        correct: Boolean(ok),
+        review: Boolean(previous.review),
+        last: new Date().toISOString()
+      };
+      saveProgress();
+      renderStudyStatus(chapter, item.i);
+      const stats = chapterStats(chapter);
+      els.chapterStatus.textContent = `${stats.correct}/${chapter.questions.length} 正解、${stats.tried} 解答済み、${stats.review} 復習`;
+    }
+
+    function setManualResult(ok) {
+      markResult(ok);
+      els.feedback.className = `feedback show ${ok ? "ok" : "no"}`;
+      els.feedback.innerHTML = `<strong>${ok ? "正解として記録しました。" : "不正解として記録しました。"}</strong>`;
+    }
+
+    function setReviewFlag(review) {
+      const chapter = chapters[state.chapter];
+      const item = currentQuestionItem();
+      const key = qKey(chapter.id, item.i);
+      const previous = state.progress[key] || {};
+      state.progress[key] = {
+        ...previous,
+        review: Boolean(review),
+        last: new Date().toISOString()
+      };
+      saveProgress();
+      renderStudyStatus(chapter, item.i);
+      const stats = chapterStats(chapter);
+      els.chapterStatus.textContent = `${stats.correct}/${chapter.questions.length} 正解、${stats.tried} 解答済み、${stats.review} 復習`;
+    }
+
+    function saveCurrentMemo() {
+      const chapter = chapters[state.chapter];
+      const item = currentQuestionItem();
+      const key = qKey(chapter.id, item.i);
+      const previous = state.progress[key] || {};
+      state.progress[key] = {
+        ...previous,
+        note: els.memoBox.value,
+        last: new Date().toISOString()
+      };
+      saveProgress();
+    }
+
+    function checkAnswer() {
+      const chapter = chapters[state.chapter];
+      const item = currentQuestions()[state.qIndex];
+      const q = item.q;
+      const result = grade(q, els.answerBox.value);
+      markResult(result.ok);
+      els.feedback.className = `feedback show ${result.ok ? "ok" : "no"}`;
+      if (result.ok) {
+        els.feedback.innerHTML = `<strong>正解。</strong><br>${escapeHtml(q.explanation)}`;
+        els.answerArea.classList.add("show");
+      } else {
+        const missing = result.missing?.length ? `<br>不足候補: ${escapeHtml(result.missing.join(" / "))}` : "";
+        const message = result.message || q.hint;
+        els.feedback.innerHTML = `<strong>不正解。</strong><br>${escapeHtml(message)}${missing}`;
+      }
+    }
+
+    function moveQuestion(delta) {
+      if (state.mode === "learn") {
+        state.mode = "practice";
+        state.qIndex = 0;
+      } else {
+        const len = currentQuestions().length;
+        state.qIndex = (state.qIndex + delta + len) % len;
+      }
+      render();
+    }
+
+    document.getElementById("learnMode").addEventListener("click", () => {
+      state.mode = "learn";
+      render();
+    });
+    document.getElementById("practiceMode").addEventListener("click", () => {
+      state.mode = "practice";
+      state.qIndex = 0;
+      render();
+    });
+    document.getElementById("weakMode").addEventListener("click", () => {
+      state.mode = "weak";
+      state.qIndex = 0;
+      render();
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => moveQuestion(-1));
+    document.getElementById("nextBtn").addEventListener("click", () => moveQuestion(1));
+    document.getElementById("checkBtn").addEventListener("click", checkAnswer);
+    document.getElementById("manualCorrectBtn").addEventListener("click", () => setManualResult(true));
+    document.getElementById("manualWrongBtn").addEventListener("click", () => setManualResult(false));
+    els.reviewToggle.addEventListener("change", () => setReviewFlag(els.reviewToggle.checked));
+    els.memoBox.addEventListener("input", saveCurrentMemo);
+    els.exportDataBtn.addEventListener("click", exportData);
+    els.importDataBtn.addEventListener("click", () => els.importDataInput.click());
+    els.importDataInput.addEventListener("change", () => importDataFile(els.importDataInput.files[0]));
+    document.getElementById("hintBtn").addEventListener("click", () => {
+      const q = currentQuestions()[state.qIndex].q;
+      els.feedback.className = "feedback show no";
+      els.feedback.innerHTML = `<strong>ヒント。</strong><br>${escapeHtml(q.hint)}`;
+    });
+    document.getElementById("showBtn").addEventListener("click", () => {
+      els.answerArea.classList.add("show");
+    });
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      els.answerBox.value = "";
+      els.feedback.className = "feedback";
+      els.answerArea.className = "answer";
+      els.answerBox.focus();
+    });
+    els.answerBox.addEventListener("keydown", ev => {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") checkAnswer();
+    });
+
+    render();
+  </script>
+</body>
+</html>
