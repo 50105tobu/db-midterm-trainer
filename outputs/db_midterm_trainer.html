@@ -250,6 +250,16 @@
       border-radius: 0 8px 8px 0;
     }
 
+    .learn-action {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .learn-action .primary-btn {
+      min-width: 180px;
+    }
+
     .schema {
       border: 1px solid var(--line);
       border-radius: 8px;
@@ -722,6 +732,15 @@
 
       .memo-box textarea {
         min-height: 96px;
+      }
+
+      .learn-action {
+        justify-content: stretch;
+      }
+
+      .learn-action .primary-btn {
+        width: 100%;
+        min-height: 46px;
       }
 
       .side-stack {
@@ -1887,7 +1906,15 @@ uriage(uriageno CHAR(5) PRIMARY KEY NOT NULL, hinmokucode CHAR(5) NOT NULL REFER
           <h3>演習で使う主要スキーマ</h3>
           <pre>${schemas.trim()}</pre>
         </div>
+        <div class="learn-action">
+          <button class="primary-btn" id="startPracticeBtn" type="button">演習する</button>
+        </div>
       `;
+      document.getElementById("startPracticeBtn").addEventListener("click", () => {
+        state.mode = "practice";
+        state.qIndex = 0;
+        render();
+      });
     }
 
     function renderQuestion(chapter) {
