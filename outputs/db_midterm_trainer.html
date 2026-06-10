@@ -806,7 +806,7 @@
           </div>
           <div class="memo-box">
             <label for="memoBox">この問いのメモ</label>
-            <textarea id="memoBox" placeholder="間違えた理由、暗記したい形、注意点など"></textarea>
+            <textarea id="memoBox"></textarea>
           </div>
           <div class="answer" id="answerArea"></div>
         </section>
@@ -1117,7 +1117,7 @@
             type: "sql",
             prompt: "メーカテーブル maker を、makercode CHAR(3) 主キー・NULL不可、makername TEXT 初期値 '(未登録)' で作成するSQLを書け。",
             answer: "CREATE TABLE maker (makercode CHAR(3) NOT NULL PRIMARY KEY, makername TEXT DEFAULT '(未登録)');",
-            accepted: ["CREATE TABLE maker (makercode CHAR(3) NOT NULL PRIMARY KEY, makername TEXT DEFAULT '(未登録)');"],
+            accepted: ["CREATE TABLE maker (makercode CHAR(3) NOT NULL PRIMARY KEY, makername TEXT DEFAULT '(未登録)');", "CREATE TABLE maker (makercode CHAR(3) PRIMARY KEY NOT NULL, makername TEXT DEFAULT '(未登録)');"],
             require: ["CREATE", "TABLE", "MAKER", "MAKERCODE", "CHAR", "3", "NOT", "NULL", "PRIMARY", "KEY", "MAKERNAME", "TEXT", "DEFAULT", "'(未登録)'"],
             hint: "固定長3文字は CHAR(3)。初期値は DEFAULT。",
             explanation: "SQL演習1の最初の定義。主キーは一意性とNULL不可を担うが、教材の結果では not null も明示される。"
